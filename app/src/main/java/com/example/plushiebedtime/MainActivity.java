@@ -30,6 +30,8 @@ import java.util.Locale;
  * HOME SCREEN
  *  - "Tonight it's ___!" card (+ who's next tomorrow)
  *  - Month calendar: each night shows whose turn it is, and a dot if I logged a hobby
+ *    (tap a day to see its details)
+ *  - Paw button: opens "My plushies" to edit, delete or reorder friends
  *  - Moon/sun button for black mode
  *  - The + button (lower left) opens a small menu: hobbies or a new friend
  */
@@ -69,6 +71,10 @@ public class MainActivity extends AppCompatActivity {
                     ? AppCompatDelegate.MODE_NIGHT_YES
                     : AppCompatDelegate.MODE_NIGHT_NO);
         });
+
+        // ---- Paw button: opens "My plushies" (edit, delete, reorder) ----
+        findViewById(R.id.buttonFriends).setOnClickListener(v ->
+                startActivity(new Intent(this, FriendsActivity.class)));
 
         // ---- Previous / next month arrows ----
         findViewById(R.id.buttonPrevMonth).setOnClickListener(v -> {
@@ -250,10 +256,10 @@ public class MainActivity extends AppCompatActivity {
             dotParams.topMargin = dp(1);
             cell.addView(dot, dotParams);
 
-            // Tap a day -> open the hobby log for that date
+            // Tap a day -> open the details page for that date
             final int tappedDay = day;
             cell.setOnClickListener(v -> {
-                Intent intent = new Intent(this, HobbyLogActivity.class);
+                Intent intent = new Intent(this, DayActivity.class);
                 intent.putExtra("year", shownYear);
                 intent.putExtra("month", shownMonth);
                 intent.putExtra("day", tappedDay);

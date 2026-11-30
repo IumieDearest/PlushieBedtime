@@ -52,6 +52,18 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Paw: opens "My plushies" -->
+                <ImageButton
+                    android:id="@+id/buttonFriends"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_circle_card"
+                    android:contentDescription="My plushies"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_paw" />
+
                 <ImageButton
                     android:id="@+id/buttonTheme"
                     android:layout_width="44dp"

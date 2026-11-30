@@ -23,9 +23,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * "NEW FRIEND?" SCREEN
+ * "NEW FRIEND?" SCREEN (also used to EDIT a friend)
  * Type a name, pick a sticker (bear / bunny / cat / fox / dog) or a photo, pick a color, save.
- * The new friend joins the END of the bedtime line-up.
+ *
+ *  - Opened normally      -> adds a new friend to the END of the bedtime line-up.
+ *  - Opened with "editIndex" (from the My plushies screen)
+ *                         -> loads that friend, and saving updates them instead.
  */
 public class NewFriendActivity extends AppCompatActivity {
 
@@ -37,6 +40,9 @@ public class NewFriendActivity extends AppCompatActivity {
     private String chosenKind = "bear";
     private String chosenColor = "#A8DFC4";
     private String chosenPhoto = "";   // empty = use the sticker instead
+
+    // -1 = adding a new friend. 0 or more = editing the friend at that position.
+    private int editIndex = -1;
 
     /**
      * Opens the phone's file picker for an image.
@@ -112,6 +118,24 @@ public class NewFriendActivity extends AppCompatActivity {
         } else {
             String lastName = friends.optJSONObject(friends.length() - 1).optString("name");
             textInfo.setText("They'll join the bedtime line-up right after " + lastName + ".");
+        }
+
+        // ---- EDIT MODE: fill everything in with the friend's current details ----
+        editIndex = getIntent().getIntExtra("editIndex", -1);
+        if (editIndex >= 0 && editIndex < friends.length()) {
+            JSONObject friend = friends.optJSONObject(editIndex);
+            chosenKind = friend.optString("kind", "bear");
+            chosenColor = friend.optString("color", "#F6A6C1");
+            chosenPhoto = friend.optString("photo", "");
+
+            EditText editName = findViewById(R.id.editName);
+            editName.setText(friend.optString("name"));
+
+            TextView textTitle = findViewById(R.id.textTitle);
+            textTitle.setText("Edit friend");
+            TextView buttonSave = findViewById(R.id.buttonSave);
+            buttonSave.setText("Save changes");
+            findViewById(R.id.infoBox).setVisibility(View.GONE);   // they're already in the line-up
         }
 
         findViewById(R.id.buttonSave).setOnClickListener(v -> save());
@@ -200,9 +224,16 @@ public class NewFriendActivity extends AppCompatActivity {
             return;
         }
 
-        PlushieStore.addFriend(this, makeFriend(name), PlushieStore.todayNumber());
-        Toast.makeText(this, "Welcome home, " + name + "!", Toast.LENGTH_SHORT).show();
-        finish();   // back to the home screen, which refreshes in onResume()
+        if (editIndex >= 0) {
+            // Editing: overwrite the friend in the same spot
+            PlushieStore.replaceFriend(this, editIndex, makeFriend(name));
+            Toast.makeText(this, "Saved changes to " + name + "!", Toast.LENGTH_SHORT).show();
+        } else {
+            // Adding: join the end of the line-up
+            PlushieStore.addFriend(this, makeFriend(name), PlushieStore.todayNumber());
+            Toast.makeText(this, "Welcome home, " + name + "!", Toast.LENGTH_SHORT).show();
+        }
+        finish();   // back to the previous screen, which refreshes in onResume()
     }
 
     private int dp(int value) {

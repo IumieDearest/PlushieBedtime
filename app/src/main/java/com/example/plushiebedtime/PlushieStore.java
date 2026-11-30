@@ -130,6 +130,32 @@ public class PlushieStore {
                 .apply();
     }
 
+    /**
+     * Saves the whole friends list after a DELETE or a REORDER.
+     *
+     * tonightIndex = where tonight's buddy sits in the NEW list.
+     * We move the anchor to today with that index, so tonight's buddy stays the same
+     * and the turns carry on in the new order from there.
+     */
+    public static void saveFriends(Context context, JSONArray friends, int tonightIndex) {
+        prefs(context).edit()
+                .putString("friends", friends.toString())
+                .putLong("startDay", todayNumber())
+                .putInt("startIndex", tonightIndex)
+                .apply();
+    }
+
+    /** Replaces one friend after EDITING them. Their place in line doesn't change. */
+    public static void replaceFriend(Context context, int index, JSONObject friend) {
+        JSONArray friends = loadFriends(context);
+        try {
+            friends.put(index, friend);   // put(index, ...) overwrites that spot
+        } catch (JSONException e) {
+            return;
+        }
+        prefs(context).edit().putString("friends", friends.toString()).apply();
+    }
+
     // =====================================================================
     // HOBBY LOG
     // =====================================================================
