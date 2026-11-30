@@ -24,14 +24,14 @@ import org.json.JSONObject;
 
 /**
  * "NEW FRIEND?" SCREEN
- * Type a name, pick a sticker (bear / bunny / cat) or a photo, pick a color, save.
+ * Type a name, pick a sticker (bear / bunny / cat / fox / dog) or a photo, pick a color, save.
  * The new friend joins the END of the bedtime line-up.
  */
 public class NewFriendActivity extends AppCompatActivity {
 
-    // The five color choices (pink, sky blue, butter, mint, lilac)
-    private static final String[] COLORS = {"#F6A6C1", "#9FCBF2", "#F7D27A", "#A8DFC4", "#CDB8F0"};
-    private static final String[] COLOR_NAMES = {"Pink", "Sky blue", "Butter", "Mint", "Lilac"};
+    // The seven color choices (orange and cocoa are nice for a fox or a dog)
+    private static final String[] COLORS = {"#F6A6C1", "#9FCBF2", "#F7D27A", "#A8DFC4", "#CDB8F0", "#F9A66C", "#C8A589"};
+    private static final String[] COLOR_NAMES = {"Pink", "Sky blue", "Butter", "Mint", "Lilac", "Orange", "Cocoa"};
 
     // What the user has picked so far
     private String chosenKind = "bear";
@@ -75,6 +75,16 @@ public class NewFriendActivity extends AppCompatActivity {
             chosenPhoto = "";
             refresh();
         });
+        findViewById(R.id.stickerFox).setOnClickListener(v -> {
+            chosenKind = "fox";
+            chosenPhoto = "";
+            refresh();
+        });
+        findViewById(R.id.stickerDog).setOnClickListener(v -> {
+            chosenKind = "dog";
+            chosenPhoto = "";
+            refresh();
+        });
         findViewById(R.id.buttonPhoto).setOnClickListener(v -> pickPhoto.launch(new String[]{"image/*"}));
 
         // Color dots are made in code, one per color
@@ -88,8 +98,9 @@ public class NewFriendActivity extends AppCompatActivity {
                 chosenColor = hex;
                 refresh();
             });
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(44), dp(44));
-            params.setMarginEnd(dp(10));
+            // 40dp dots with 8dp gaps so all seven fit across the screen
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(40), dp(40));
+            params.setMarginEnd(dp(8));
             colorRow.addView(dot, params);
         }
 
@@ -125,6 +136,8 @@ public class NewFriendActivity extends AppCompatActivity {
         drawSticker(R.id.stickerBear, R.id.faceBear, "bear", !usingPhoto && chosenKind.equals("bear"));
         drawSticker(R.id.stickerBunny, R.id.faceBunny, "bunny", !usingPhoto && chosenKind.equals("bunny"));
         drawSticker(R.id.stickerCat, R.id.faceCat, "cat", !usingPhoto && chosenKind.equals("cat"));
+        drawSticker(R.id.stickerFox, R.id.faceFox, "fox", !usingPhoto && chosenKind.equals("fox"));
+        drawSticker(R.id.stickerDog, R.id.faceDog, "dog", !usingPhoto && chosenKind.equals("dog"));
 
         // Photo button: solid purple ring when a photo is chosen, dashed otherwise
         View buttonPhoto = findViewById(R.id.buttonPhoto);

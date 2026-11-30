@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Painted -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,3a9,9 0 0,0 0,18c1.4,0 2.2,-0.8 2.2,-2 0,-0.6 -0.3,-1 -0.6,-1.4 -0.3,-0.4 -0.6,-0.8 -0.6,-1.4 0,-1.1 0.9,-2 2,-2h2.4A4.6,4.6 0 0,0 21,9.6C21,5.9 17,3 12,3z"
+        android:strokeWidth="2"
+        android:strokeColor="@color/ink"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- paint dots -->
+    <path
+        android:fillColor="@color/ink"
+        android:pathData="M6.5,11a1,1 0 1,0 2,0a1,1 0 1,0 -2,0 M9,7.5a1,1 0 1,0 2,0a1,1 0 1,0 -2,0 M13.5,7.5a1,1 0 1,0 2,0a1,1 0 1,0 -2,0" />
+</vector>

@@ -1,215 +1,269 @@
 package com.example.plushiebedtime;
 
-import android.content.Intent;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.Locale;
+import java.util.TimeZone;
+
 /**
- * "NEW FRIEND?" SCREEN
- * Type a name, pick a sticker (bear / bunny / cat / fox / dog) or a photo, pick a color, save.
- * The new friend joins the END of the bedtime line-up.
+ * PlushieStore = everything the app SAVES, plus a few small drawing helpers.
+ *
+ * All data lives in SharedPreferences on the phone (no database, no server).
+ * We save these keys:
+ *
+ *   "friends"    -> a JSON list of plushies, in bedtime order:
+ *                   [{"name":"Mochi","kind":"bear","color":"#F6A6C1","photo":""}, ...]
+ *   "hobbies"    -> a JSON object, one entry per date:
+ *                   {"2026-11-29": {"done":["draw","read"], "note":"..."}}
+ *   "startDay"   -> the "anchor" night for the rotation (a day number)
+ *   "startIndex" -> which friend slept with me on that anchor night
+ *   "dark"       -> true when black mode is on
  */
-public class NewFriendActivity extends AppCompatActivity {
+public class PlushieStore {
 
-    // The seven color choices (orange and cocoa are nice for a fox or a dog)
-    private static final String[] COLORS = {"#F6A6C1", "#9FCBF2", "#F7D27A", "#A8DFC4", "#CDB8F0", "#F9A66C", "#C8A589"};
-    private static final String[] COLOR_NAMES = {"Pink", "Sky blue", "Butter", "Mint", "Lilac", "Orange", "Cocoa"};
+    private static final String PREFS_NAME = "plushie_data";
 
-    // What the user has picked so far
-    private String chosenKind = "bear";
-    private String chosenColor = "#A8DFC4";
-    private String chosenPhoto = "";   // empty = use the sticker instead
+    // Small shortcut so we don't repeat getSharedPreferences(...) everywhere
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    // =====================================================================
+    // DATES
+    // =====================================================================
 
     /**
-     * Opens the phone's file picker for an image.
-     * takePersistableUriPermission lets us keep showing the photo after the app restarts.
+     * Turns a date into a plain number: how many days since Jan 1, 1970.
+     * Why? Because subtracting two day numbers tells us how many nights
+     * are between them, which is all the rotation needs.
+     * (month is 1-12 here, like a normal calendar)
      */
-    private final ActivityResultLauncher<String[]> pickPhoto =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri == null) {
-                    return;   // user backed out without picking
-                }
-                getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                chosenPhoto = uri.toString();
-                refresh();
-            });
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_new_friend);
-
-        findViewById(R.id.buttonBack).setOnClickListener(v -> finish());
-
-        // Sticker buttons: picking one also clears any chosen photo
-        findViewById(R.id.stickerBear).setOnClickListener(v -> {
-            chosenKind = "bear";
-            chosenPhoto = "";
-            refresh();
-        });
-        findViewById(R.id.stickerBunny).setOnClickListener(v -> {
-            chosenKind = "bunny";
-            chosenPhoto = "";
-            refresh();
-        });
-        findViewById(R.id.stickerCat).setOnClickListener(v -> {
-            chosenKind = "cat";
-            chosenPhoto = "";
-            refresh();
-        });
-        findViewById(R.id.stickerFox).setOnClickListener(v -> {
-            chosenKind = "fox";
-            chosenPhoto = "";
-            refresh();
-        });
-        findViewById(R.id.stickerDog).setOnClickListener(v -> {
-            chosenKind = "dog";
-            chosenPhoto = "";
-            refresh();
-        });
-        findViewById(R.id.buttonPhoto).setOnClickListener(v -> pickPhoto.launch(new String[]{"image/*"}));
-
-        // Color dots are made in code, one per color
-        LinearLayout colorRow = findViewById(R.id.colorRow);
-        for (int i = 0; i < COLORS.length; i++) {
-            final String hex = COLORS[i];
-            View dot = new View(this);
-            dot.setTag(hex);                                 // remember which color this dot is
-            dot.setContentDescription(COLOR_NAMES[i]);
-            dot.setOnClickListener(v -> {
-                chosenColor = hex;
-                refresh();
-            });
-            // 40dp dots with 8dp gaps so all seven fit across the screen
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(40), dp(40));
-            params.setMarginEnd(dp(8));
-            colorRow.addView(dot, params);
-        }
-
-        // "They'll join the bedtime line-up right after ___."
-        JSONArray friends = PlushieStore.loadFriends(this);
-        TextView textInfo = findViewById(R.id.textInfo);
-        if (friends.length() == 0) {
-            textInfo.setText("They'll be your very first bedtime buddy!");
-        } else {
-            String lastName = friends.optJSONObject(friends.length() - 1).optString("name");
-            textInfo.setText("They'll join the bedtime line-up right after " + lastName + ".");
-        }
-
-        findViewById(R.id.buttonSave).setOnClickListener(v -> save());
-
-        refresh();
+    public static long dayNumber(int year, int month, int day) {
+        GregorianCalendar cal = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
+        cal.clear();
+        cal.set(year, month - 1, day);              // Java months start at 0, so minus 1
+        return cal.getTimeInMillis() / (24L * 60 * 60 * 1000);  // milliseconds -> days
     }
 
-    /** Redraws the preview, sticker buttons and color dots to match what's picked. */
-    private void refresh() {
-        int chosen = Color.parseColor(chosenColor);
-        int accent = color(R.color.accent);
-        int card = color(R.color.card);
+    /** Today's day number. */
+    public static long todayNumber() {
+        Calendar now = Calendar.getInstance();
+        return dayNumber(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
+    }
 
-        // Big preview + its dashed ring in the chosen color
-        PlushieStore.showFace(findViewById(R.id.imagePreview), makeFriend(""));
-        GradientDrawable ring = PlushieStore.oval(card);
-        ring.setStroke(dp(3), chosen, dp(8), dp(6));   // width, color, dash length, gap
-        findViewById(R.id.previewRing).setBackground(ring);
+    /** A date as text, e.g. "2026-11-29". Used as the key for the hobby log. */
+    public static String dateKey(int year, int month, int day) {
+        return String.format(Locale.US, "%04d-%02d-%02d", year, month, day);
+    }
 
-        // Each sticker button shows its face in the chosen color, with a ring if selected
-        boolean usingPhoto = !chosenPhoto.isEmpty();
-        drawSticker(R.id.stickerBear, R.id.faceBear, "bear", !usingPhoto && chosenKind.equals("bear"));
-        drawSticker(R.id.stickerBunny, R.id.faceBunny, "bunny", !usingPhoto && chosenKind.equals("bunny"));
-        drawSticker(R.id.stickerCat, R.id.faceCat, "cat", !usingPhoto && chosenKind.equals("cat"));
-        drawSticker(R.id.stickerFox, R.id.faceFox, "fox", !usingPhoto && chosenKind.equals("fox"));
-        drawSticker(R.id.stickerDog, R.id.faceDog, "dog", !usingPhoto && chosenKind.equals("dog"));
+    // =====================================================================
+    // FRIENDS (the plushies) + THE ROTATION
+    // =====================================================================
 
-        // Photo button: solid purple ring when a photo is chosen, dashed otherwise
-        View buttonPhoto = findViewById(R.id.buttonPhoto);
-        if (usingPhoto) {
-            buttonPhoto.setBackground(PlushieStore.roundedBox(card, dp(20), dp(3), accent));
-        } else {
-            buttonPhoto.setBackgroundResource(R.drawable.bg_dashed);
+    /** Loads the list of friends. Returns an empty list if none are saved yet. */
+    public static JSONArray loadFriends(Context context) {
+        try {
+            return new JSONArray(prefs(context).getString("friends", "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    /**
+     * Whose turn is it on a given night?
+     *
+     * We remember ONE anchor night (startDay) and who slept with me that night (startIndex).
+     * Each night after that, the turn moves to the next friend, and wraps back to the first.
+     *
+     *     index = (startIndex + nightsSinceAnchor) mod numberOfFriends
+     *
+     * Math.floorMod keeps the answer positive, even for nights BEFORE the anchor.
+     * Returns -1 when there are no friends yet.
+     */
+    public static int friendIndexForDay(Context context, long day, int friendCount) {
+        if (friendCount == 0) {
+            return -1;
+        }
+        long startDay = prefs(context).getLong("startDay", 0);
+        int startIndex = prefs(context).getInt("startIndex", 0);
+        long nightsSinceAnchor = day - startDay;
+        return (int) Math.floorMod(startIndex + nightsSinceAnchor, (long) friendCount);
+    }
+
+    /**
+     * Adds a new friend to the END of the bedtime line-up.
+     *
+     * Before adding, we move the anchor to TODAY and remember who has tonight.
+     * That way tonight stays the same, the turns keep going in order,
+     * and the new friend's first turn comes right after the current last friend.
+     */
+    public static void addFriend(Context context, JSONObject newFriend, long today) {
+        JSONArray friends = loadFriends(context);
+
+        int tonightIndex = 0;
+        if (friends.length() > 0) {
+            tonightIndex = friendIndexForDay(context, today, friends.length());
         }
 
-        // Color dots: the chosen one gets a purple ring
-        LinearLayout colorRow = findViewById(R.id.colorRow);
-        for (int i = 0; i < colorRow.getChildCount(); i++) {
-            View dot = colorRow.getChildAt(i);
-            String hex = (String) dot.getTag();
-            GradientDrawable circle = PlushieStore.oval(Color.parseColor(hex));
-            if (hex.equals(chosenColor)) {
-                circle.setStroke(dp(4), accent);
+        friends.put(newFriend);
+
+        prefs(context).edit()
+                .putString("friends", friends.toString())
+                .putLong("startDay", today)
+                .putInt("startIndex", tonightIndex)
+                .apply();
+    }
+
+    // =====================================================================
+    // HOBBY LOG
+    // =====================================================================
+
+    /** Loads every logged day: {"2026-11-29": {...}, ...} */
+    public static JSONObject loadHobbies(Context context) {
+        try {
+            return new JSONObject(prefs(context).getString("hobbies", "{}"));
+        } catch (JSONException e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Loads one day's entry, or null if nothing was logged that day. */
+    public static JSONObject loadHobbyDay(Context context, String dateKey) {
+        return loadHobbies(context).optJSONObject(dateKey);
+    }
+
+    /**
+     * Saves one day's hobbies. If nothing is ticked and there's no note,
+     * we remove the day instead (so the calendar dot goes away too).
+     */
+    public static void saveHobbyDay(Context context, String dateKey, JSONArray done, String note) {
+        JSONObject all = loadHobbies(context);
+        try {
+            if (done.length() == 0 && note.trim().isEmpty()) {
+                all.remove(dateKey);
+            } else {
+                JSONObject entry = new JSONObject();
+                entry.put("done", done);
+                entry.put("note", note.trim());
+                all.put(dateKey, entry);
             }
-            dot.setBackground(circle);
-        }
-    }
-
-    /** One sticker button: its face + a purple ring if selected, a soft border if not. */
-    private void drawSticker(int buttonId, int faceId, String kind, boolean selected) {
-        FrameLayout button = findViewById(buttonId);
-        int borderColor = selected ? color(R.color.accent) : color(R.color.border);
-        button.setBackground(PlushieStore.roundedBox(color(R.color.card), dp(20), dp(3), borderColor));
-
-        JSONObject sample = new JSONObject();
-        try {
-            sample.put("kind", kind);
-            sample.put("color", chosenColor);
         } catch (JSONException e) {
-            // can't happen with plain text values
+            // Only happens with invalid keys, which we never use
         }
-        PlushieStore.showFace(findViewById(faceId), sample);
+        prefs(context).edit().putString("hobbies", all.toString()).apply();
     }
 
-    /** Packs the current choices into a friend object: {"name","kind","color","photo"} */
-    private JSONObject makeFriend(String name) {
-        JSONObject friend = new JSONObject();
-        try {
-            friend.put("name", name);
-            friend.put("kind", chosenKind);
-            friend.put("color", chosenColor);
-            friend.put("photo", chosenPhoto);
-        } catch (JSONException e) {
-            // can't happen with plain text values
-        }
-        return friend;
+    // =====================================================================
+    // BLACK MODE
+    // =====================================================================
+
+    public static boolean isDark(Context context) {
+        return prefs(context).getBoolean("dark", false);
     }
 
-    /** Checks the name, saves the friend, and goes back home. */
-    private void save() {
-        EditText editName = findViewById(R.id.editName);
-        String name = editName.getText().toString().trim();
+    public static void setDark(Context context, boolean dark) {
+        prefs(context).edit().putBoolean("dark", dark).apply();
+    }
 
-        if (name.isEmpty()) {
-            editName.setError("Give your friend a name!");
+    // =====================================================================
+    // DRAWING HELPERS
+    // =====================================================================
+
+    /** Converts dp (the unit we use in XML) to pixels (what Java code needs). */
+    public static int dp(Context context, int value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    /** A filled circle in one color. */
+    public static GradientDrawable oval(int color) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(color);
+        return shape;
+    }
+
+    /** A rounded rectangle with an optional border (use strokePx = 0 for no border). */
+    public static GradientDrawable roundedBox(int color, int radiusPx, int strokePx, int strokeColor) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(radiusPx);
+        if (strokePx > 0) {
+            shape.setStroke(strokePx, strokeColor);
+        }
+        return shape;
+    }
+
+    /**
+     * A soft background color for a friend: their color mixed into the page background.
+     * Because the page background changes in black mode, this works in both modes.
+     */
+    public static int softColor(Context context, String friendHex) {
+        int page = ContextCompat.getColor(context, R.color.bg);
+        return ColorUtils.blendARGB(page, Color.parseColor(friendHex), 0.25f);
+    }
+
+    /**
+     * Shows a friend's face in an ImageView.
+     *  - If they have a photo, show it cropped into a circle.
+     *  - Otherwise draw their sticker: a BODY layer (colored with their color)
+     *    with a DETAILS layer (eyes, nose, cheeks) on top.
+     */
+    public static void showFace(ImageView view, JSONObject friend) {
+        Context context = view.getContext();
+        String photo = friend.optString("photo", "");
+
+        if (!photo.isEmpty()) {
+            view.setBackground(oval(Color.TRANSPARENT));  // gives the view a round outline...
+            view.setClipToOutline(true);                   // ...and crops the photo to it
+            view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            view.setImageURI(Uri.parse(photo));
             return;
         }
 
-        PlushieStore.addFriend(this, makeFriend(name), PlushieStore.todayNumber());
-        Toast.makeText(this, "Welcome home, " + name + "!", Toast.LENGTH_SHORT).show();
-        finish();   // back to the home screen, which refreshes in onResume()
-    }
+        view.setBackground(null);
+        view.setClipToOutline(false);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-    private int dp(int value) {
-        return PlushieStore.dp(this, value);
-    }
+        // Pick the two drawables for this kind of plushie
+        int bodyRes = R.drawable.face_bear_body;
+        int detailsRes = R.drawable.face_bear_details;
+        String kind = friend.optString("kind", "bear");
+        if (kind.equals("bunny")) {
+            bodyRes = R.drawable.face_bunny_body;
+            detailsRes = R.drawable.face_bunny_details;
+        } else if (kind.equals("cat")) {
+            bodyRes = R.drawable.face_cat_body;
+            detailsRes = R.drawable.face_cat_details;
+        } else if (kind.equals("fox")) {
+            bodyRes = R.drawable.face_fox_body;
+            detailsRes = R.drawable.face_fox_details;
+        } else if (kind.equals("dog")) {
+            bodyRes = R.drawable.face_dog_body;
+            detailsRes = R.drawable.face_dog_details;
+        }
 
-    private int color(int colorRes) {
-        return ContextCompat.getColor(this, colorRes);
+        // mutate() gives us our own copy, so coloring one face doesn't color all of them
+        Drawable body = ContextCompat.getDrawable(context, bodyRes).mutate();
+        body.setTint(Color.parseColor(friend.optString("color", "#F6A6C1")));
+        Drawable details = ContextCompat.getDrawable(context, detailsRes);
+
+        // Stack them: body first, details on top
+        view.setImageDrawable(new LayerDrawable(new Drawable[]{body, details}));
     }
 }
