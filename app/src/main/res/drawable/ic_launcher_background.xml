@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    APP ICON - BACK LAYER: soft lilac with a few little stars.
+    Icons are 108 x 108. Android crops the edges into a circle/squircle,
+    so the important stuff stays near the middle.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- lilac fill -->
+    <path
+        android:fillColor="#EFE6FA"
+        android:pathData="M0,0h108v108h-108z" />
+    <!-- yellow sparkle, lower left -->
+    <path
+        android:fillColor="#F7D27A"
+        android:pathData="M27,66l1.8,4.2 4.2,1.8 -4.2,1.8 -1.8,4.2 -1.8,-4.2 -4.2,-1.8 4.2,-1.8z" />
+    <!-- lilac sparkle, lower right -->
+    <path
+        android:fillColor="#CDB8F0"
+        android:pathData="M82,70l1.3,3 3,1.3 -3,1.3 -1.3,3 -1.3,-3 -3,-1.3 3,-1.3z" />
+    <!-- pink dot, upper right -->
+    <path
+        android:fillColor="#F6A6C1"
+        android:pathData="M80,30a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

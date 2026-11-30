@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fox BODY (tall pointy ears + a face with a pointed chin). Drawn white so Java can color it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- left ear -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M5,4L18,12L8,21Z" />
+    <!-- right ear -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,4L22,12L32,21Z" />
+    <!-- head: wide at the cheeks, pointed at the chin -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4,19C4,13 11,10 20,10C29,10 36,13 36,19C36,26 28,33 20,35C12,33 4,26 4,19Z" />
+</vector>

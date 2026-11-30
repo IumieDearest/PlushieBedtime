@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BLACK MODE colors. Android uses these automatically when night mode is on. -->
+<resources>
+    <color name="bg">#0E0C11</color>          <!-- almost black -->
+    <color name="card">#1B1720</color>        <!-- dark plum-grey cards -->
+    <color name="border">#2B2532</color>
+    <color name="field">#3A3244</color>
+    <color name="ink">#F4EFF9</color>         <!-- soft white text -->
+    <color name="muted">#B5AAC4</color>
+    <color name="accent">#B794F0</color>      <!-- lighter lilac so it shows up on black -->
+    <color name="on_accent">#1A1320</color>   <!-- dark text on the lilac buttons -->
+    <color name="tint">#2D2340</color>
+    <color name="past">#141118</color>
+    <color name="dash">#5E5270</color>
+    <color name="scrim">#99000000</color>
+    <color name="icon_tile">#14FFFFFF</color> <!-- faint see-through white -->
+
+    <color name="soft_pink">#3A2230</color>
+    <color name="soft_sky">#1C2B3A</color>
+    <color name="soft_butter">#352D17</color>
+    <color name="soft_mint">#17302A</color>
+    <color name="soft_lilac">#2A2240</color>
+</resources>

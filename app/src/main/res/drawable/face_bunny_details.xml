@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bunny DETAILS: inner ears, cheeks, eyes and nose. Sits on top of face_bunny_body. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- inner ears -->
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,10a2,6.5 0 1,0 4,0a2,6.5 0 1,0 -4,0 M24,10a2,6.5 0 1,0 4,0a2,6.5 0 1,0 -4,0" />
+    <!-- pink cheeks -->
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="#FF8FB1"
+        android:pathData="M10.2,29a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0 M25.2,29a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0" />
+    <!-- eyes + little triangle nose -->
+    <path
+        android:fillColor="#3A2E48"
+        android:pathData="M13.7,25a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0 M22.7,25a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0 M18.5,29L21.5,29L20,30.6Z" />
+</vector>

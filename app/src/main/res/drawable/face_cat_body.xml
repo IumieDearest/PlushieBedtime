@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cat BODY (pointy ears + head). Drawn white so Java can color it.
+    Each shape is its own <path> so overlapping parts never cancel each other out
+    (that's what made the hole in the head before).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- left ear -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M7,20L9,4L19,13Z" />
+    <!-- right ear -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,20L31,4L21,13Z" />
+    <!-- head -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6,24a14,14 0 1,0 28,0a14,14 0 1,0 -28,0" />
+</vector>

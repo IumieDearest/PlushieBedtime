@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cat DETAILS: cheeks, eyes, nose and whiskers. Sits on top of face_cat_body. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- pink cheeks -->
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="#FF8FB1"
+        android:pathData="M9.2,27.5a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0 M26.2,27.5a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0" />
+    <!-- eyes + nose -->
+    <path
+        android:fillColor="#3A2E48"
+        android:pathData="M13.2,23a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0 M23.2,23a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0 M18.6,27L21.4,27L20,28.6Z" />
+    <!-- whiskers -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9,27L14,28 M9,30L14,29.5 M31,27L26,28 M31,30L26,29.5"
+        android:strokeWidth="0.9"
+        android:strokeColor="#3A2E48"
+        android:strokeLineCap="round" />
+</vector>

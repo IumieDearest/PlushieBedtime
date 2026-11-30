@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LIGHT MODE colors. Black mode uses the same names in values-night/colors.xml -->
+<resources>
+    <color name="bg">#FFF6F0</color>          <!-- page background (warm cream-pink) -->
+    <color name="card">#FFFFFF</color>        <!-- cards, buttons, fields -->
+    <color name="border">#F3E6EE</color>      <!-- soft card borders -->
+    <color name="field">#EADCE6</color>       <!-- text box borders -->
+    <color name="ink">#3A2E48</color>         <!-- main text + icons -->
+    <color name="muted">#6E6280</color>       <!-- smaller grey-purple text -->
+    <color name="accent">#7A4FB5</color>      <!-- purple: + button, save buttons, today ring -->
+    <color name="on_accent">#FFFFFF</color>   <!-- text/icons sitting ON the purple -->
+    <color name="tint">#EFE6FA</color>        <!-- today's box, info box -->
+    <color name="past">#FBF6F3</color>        <!-- days that already happened -->
+    <color name="dash">#B9A8C9</color>        <!-- dashed "Photo" border -->
+    <color name="scrim">#8C3A2E48</color>     <!-- see-through layer behind the + menu -->
+    <color name="icon_tile">#FFFFFF</color>   <!-- small square behind hobby icons -->
+
+    <!-- Soft tile colors for the hobby tiles + menu icons -->
+    <color name="soft_pink">#FDE6EE</color>
+    <color name="soft_sky">#E4F1FC</color>
+    <color name="soft_butter">#FDF3D6</color>
+    <color name="soft_mint">#DFF3E9</color>
+    <color name="soft_lilac">#EEE6FB</color>
+</resources>

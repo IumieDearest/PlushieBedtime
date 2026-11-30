@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White (or dark) card with a soft border and round corners -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/card" />
+    <stroke android:width="2dp" android:color="@color/border" />
+    <corners android:radius="24dp" />
+</shape>

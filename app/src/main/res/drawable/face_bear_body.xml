@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bear BODY (ears + head). Drawn white so Java can color it with the friend's color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4,11a6,6 0 1,0 12,0a6,6 0 1,0 -12,0 M24,11a6,6 0 1,0 12,0a6,6 0 1,0 -12,0 M6,23a14,14 0 1,0 28,0a14,14 0 1,0 -28,0" />
+</vector>

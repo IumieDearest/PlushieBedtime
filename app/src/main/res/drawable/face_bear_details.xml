@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bear DETAILS: cheeks, muzzle, eyes and nose. Sits on top of face_bear_body. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- pink cheeks -->
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="#FF8FB1"
+        android:pathData="M9.1,26a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0 M26.1,26a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0" />
+    <!-- light muzzle -->
+    <path
+        android:fillAlpha="0.7"
+        android:fillColor="#FFFFFF"
+        android:pathData="M15.5,27a4.5,3.2 0 1,0 9,0a4.5,3.2 0 1,0 -9,0" />
+    <!-- eyes + nose -->
+    <path
+        android:fillColor="#3A2E48"
+        android:pathData="M13.2,21a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0 M23.2,21a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0 M18.7,26a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0" />
+</vector>
